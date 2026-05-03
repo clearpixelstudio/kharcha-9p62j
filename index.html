@@ -1,0 +1,1872 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KharchaTrack Pro</title>
+<link rel="manifest" id="pwa-manifest" href="blob:null/d49f2386-ec0a-440a-b03d-0a88b6977c13">
+<meta name="theme-color" content="#06060e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KharchaTrack">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Sora:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --bg:       #06060e;
+  --bg2:      #0c0c1a;
+  --surface:  #111124;
+  --surface2: #181834;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+
+  --green:  #00ff88;
+  --green2: #00cc66;
+  --gold:   #f5c842;
+  --gold2:  #e5a800;
+  --red:    #ff4466;
+  --blue:   #38bdf8;
+  --purple: #a78bfa;
+
+  --t1: #f1f1f6;
+  --t2: #8b8ba8;
+  --t3: #3d3d58;
+  --t4: #22223a;
+
+  --r: 16px;
+  --nav-h: 72px;
+
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  --glow-g: 0 0 24px rgba(0,255,136,0.18);
+  --glow-gold: 0 0 24px rgba(245,200,66,0.2);
+}
+
+/* ─── RESET ─── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+.hdr {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 10;
+}
+.hdr-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hdr-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--green), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.hdr-name {
+  font-family: 'Bebas Neue';
+  font-size: 22px;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, var(--t1), var(--t2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hdr-actions { display: flex; gap: 8px; align-items: center; }
+.hdr-btn {
+  height: 34px; padding: 0 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--t2);
+  font-family: 'JetBrains Mono';
+  font-size: 11px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.hdr-btn:active { opacity: .7; transform: scale(.97); }
+.hdr-btn.deploy-btn {
+  background: linear-gradient(135deg, rgba(0,255,136,.12), rgba(245,200,66,.08));
+  border-color: rgba(0,255,136,.3);
+  color: var(--green);
+}
+.hdr-icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+  transition: all .2s;
+}
+.hdr-icon-btn:active { opacity: .7; }
+
+/* ═══════════════════════════════════════════
+   SCROLL + PAGES
+═══════════════════════════════════════════ */
+.scroll-wrap {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 12px;
+}
+.page { display: none; animation: fadeIn .2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════════ */
+.nav {
+  flex-shrink: 0;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all .18s;
+  position: relative;
+}
+.nav-ico { font-size: 22px; transition: transform .18s; }
+.nav-lbl { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; color: var(--t3); text-transform: uppercase; transition: color .18s; }
+.nav-tab.on .nav-ico { transform: scale(1.1); }
+.nav-tab.on .nav-lbl { color: var(--green); }
+.nav-tab.on::after {
+  content:''; position:absolute; bottom:-4px; left:50%; transform:translateX(-50%);
+  width:20px; height:3px; border-radius:3px;
+  background: var(--green);
+  box-shadow: var(--glow-g);
+}
+
+/* ═══════════════════════════════════════════
+   HOME PAGE
+═══════════════════════════════════════════ */
+
+/* Install bar */
+.install-bar {
+  margin: 10px 14px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(245,200,66,.08), rgba(0,255,136,.05));
+  border: 1px solid rgba(245,200,66,.25);
+  display: flex; align-items: center; gap: 10px;
+}
+.install-bar.hide { display: none; }
+.ib-txt { flex:1; font-size: 12px; line-height: 1.5; color: var(--t2); }
+.ib-txt strong { color: var(--gold); }
+.ib-install-btn {
+  padding: 7px 14px;
+  background: var(--gold);
+  border: none; border-radius: 8px;
+  color: #000;
+  font-family: 'Bebas Neue'; font-size: 15px; letter-spacing: 1px;
+  cursor: pointer; white-space: nowrap;
+}
+
+/* Hero Card */
+.hero {
+  margin: 12px 14px 0;
+  padding: 20px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #0d1e18, #0b1130);
+  border: 1px solid rgba(0,255,136,.15);
+}
+.hero::before {
+  content:''; position:absolute; top:-60px; right:-40px;
+  width:200px; height:200px; border-radius:50%;
+  background: radial-gradient(circle, rgba(0,255,136,.08), transparent 65%);
+  pointer-events: none;
+}
+.hero::after {
+  content:''; position:absolute; bottom:-60px; left:-30px;
+  width:150px; height:150px; border-radius:50%;
+  background: radial-gradient(circle, rgba(245,200,66,.06), transparent 65%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--t3);
+  margin-bottom: 4px;
+}
+.hero-amount {
+  font-family: 'Bebas Neue';
+  font-size: 58px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  line-height: 1;
+  text-shadow: var(--glow-gold);
+}
+.hero-sub { font-size: 12px; color: var(--t2); margin: 3px 0 14px; }
+.hero-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.hchip {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 10px;
+}
+.hchip-lbl { font-size: 10px; color: var(--t3); font-weight: 600; }
+.hchip-val { font-size: 16px; font-weight: 800; margin-top: 3px; font-family: 'JetBrains Mono'; }
+.c-green { color: var(--green); }
+.c-red   { color: var(--red); }
+.c-blue  { color: var(--blue); }
+.c-gold  { color: var(--gold); }
+.c-purple { color: var(--purple); }
+
+/* Budget bar */
+.budget-section {
+  margin: 10px 14px 0;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.bb-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.bb-lbl { font-size: 11px; font-weight: 700; color: var(--t2); letter-spacing: 1px; text-transform: uppercase; }
+.bb-pct { font-family: 'JetBrains Mono'; font-size: 12px; }
+.bb-track {
+  height: 7px;
+  background: var(--bg2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bb-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width .6s cubic-bezier(.4,0,.2,1);
+}
+
+/* Quick stats row */
+.stats-row {
+  display: flex; gap: 8px;
+  padding: 10px 14px 0;
+}
+.stat-card {
+  flex: 1;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sc-ico  { font-size: 18px; margin-bottom: 5px; }
+.sc-lbl  { font-size: 10px; color: var(--t2); font-weight: 600; letter-spacing: .5px; }
+.sc-val  { font-size: 13px; font-weight: 800; margin-top: 2px; font-family: 'JetBrains Mono'; }
+
+/* Add form */
+.section-head {
+  padding: 14px 14px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--t3);
+  text-transform: uppercase;
+}
+.form-card {
+  margin: 0 14px;
+  padding: 16px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.fl { margin-bottom: 12px; }
+.fl:last-child { margin-bottom: 0; }
+.fl-lbl {
+  display: block;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; color: var(--t3);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.fi {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 13px 14px;
+  color: var(--t1);
+  font-family: 'Sora'; font-size: 14px; font-weight: 600;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+.fi:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,255,136,.08); }
+.fi::placeholder { color: var(--t3); font-weight: 400; }
+.fi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+select.fi {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23555' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 38px; cursor: pointer;
+}
+option { background: #181834; }
+
+/* Category pills */
+.cat-grid {
+  display: flex; flex-wrap: wrap; gap: 7px; padding: 6px 0 4px;
+}
+.cat-pill {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--t2);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.cat-pill.on {
+  border-color: var(--green);
+  background: rgba(0,255,136,.1);
+  color: var(--green);
+}
+
+/* Submit button */
+.btn-submit {
+  width: 100%;
+  padding: 15px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  border: none;
+  color: #03100a;
+  font-family: 'Sora';
+  font-size: 15px; font-weight: 800;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: all .18s;
+  box-shadow: 0 4px 20px rgba(0,255,136,.25);
+  margin-top: 4px;
+}
+.btn-submit:active { transform: scale(.98); opacity: .85; }
+
+/* ═══════════════════════════════════════════
+   HISTORY PAGE
+═══════════════════════════════════════════ */
+.month-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+.mnav-btn {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--t1); font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.mnav-title {
+  font-family: 'Bebas Neue';
+  font-size: 24px; letter-spacing: 3px;
+  color: var(--gold);
+}
+.hist-summary {
+  margin: 0 14px 10px;
+  padding: 12px 15px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; justify-content: space-between;
+}
+.hs-blk .lbl { font-size: 10px; font-weight: 700; color: var(--t3); letter-spacing: 1px; text-transform: uppercase; }
+.hs-blk .val { font-family: 'Bebas Neue'; font-size: 28px; letter-spacing: 1px; margin-top: 2px; }
+.exp-groups { padding: 0 14px; }
+.date-label {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.dl-date { font-size: 11px; font-weight: 700; color: var(--t2); letter-spacing: .8px; text-transform: uppercase; }
+.dl-sum  { font-size: 12px; font-family: 'JetBrains Mono'; color: var(--red); font-weight: 600; }
+
+/* Receipt-style transaction item */
+.txn {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 7px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .15s;
+}
+.txn::before {
+  content:''; position:absolute;
+  left:0; top:0; bottom:0; width:3px;
+}
+.txn-ico {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.txn-info { flex: 1; min-width: 0; }
+.txn-name {
+  font-size: 14px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.txn-meta { font-size: 11px; color: var(--t2); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+.txn-badge {
+  font-size: 9px; font-weight: 700; padding: 2px 7px;
+  border-radius: 20px; letter-spacing: .5px;
+}
+.txn-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.txn-amt { font-family: 'JetBrains Mono'; font-size: 14px; font-weight: 600; color: var(--red); }
+.txn-del {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: rgba(255,68,102,.1);
+  border: none; color: var(--red);
+  cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.txn-del:active { background: rgba(255,68,102,.25); }
+.empty-state {
+  text-align: center; padding: 60px 20px;
+  color: var(--t3);
+}
+.empty-ico { font-size: 50px; margin-bottom: 12px; }
+.empty-t   { font-size: 16px; font-weight: 700; }
+.empty-s   { font-size: 12px; margin-top: 4px; color: var(--t3); }
+
+/* ═══════════════════════════════════════════
+   ANALYTICS PAGE
+═══════════════════════════════════════════ */
+.an-hero {
+  text-align: center;
+  padding: 16px 14px 0;
+}
+.an-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--t3); text-transform: uppercase; }
+.an-amount  { font-family: 'Bebas Neue'; font-size: 56px; letter-spacing: 2px; color: var(--gold); }
+.an-sub     { font-size: 12px; color: var(--t2); margin-top: 2px; }
+.chart-box {
+  margin: 12px 14px 0;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+#trendCanvas { width: 100%; display: block; }
+.cat-bar-list { padding: 0 14px; }
+.cat-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.cat-ico { font-size: 22px; width: 30px; text-align: center; }
+.cat-info { flex: 1; }
+.cat-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.cat-name { font-size: 13px; font-weight: 700; }
+.cat-amt  { font-family: 'JetBrains Mono'; font-size: 12px; color: var(--t2); }
+.cat-track { height: 5px; background: var(--bg2); border-radius: 10px; overflow: hidden; }
+.cat-prog  { height: 100%; border-radius: 10px; transition: width .7s cubic-bezier(.4,0,.2,1); }
+.m6-card {
+  margin: 0 14px 7px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.m6-lbl { font-size: 13px; font-weight: 600; }
+.m6-amt { font-family: 'JetBrains Mono'; font-size: 13px; font-weight: 600; }
+
+/* ═══════════════════════════════════════════
+   AI PAGE
+═══════════════════════════════════════════ */
+.ai-header {
+  padding: 16px 14px 0;
+  text-align: center;
+}
+.ai-title {
+  font-family: 'Bebas Neue';
+  font-size: 30px; letter-spacing: 3px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.ai-subtitle { font-size: 12px; color: var(--t2); margin-top: 2px; }
+.ai-key-warning {
+  margin: 10px 14px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(245,200,66,.07);
+  border: 1px solid rgba(245,200,66,.2);
+  font-size: 12px; color: var(--gold);
+  line-height: 1.6;
+  display: none;
+}
+.ai-key-warning.show { display: block; }
+.quick-prompts {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  padding: 10px 14px 2px;
+}
+.qp {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; color: var(--t2);
+  cursor: pointer; transition: all .15s;
+}
+.qp:active { border-color: var(--green); color: var(--green); }
+.chat-msgs {
+  padding: 10px 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.msg { animation: msgIn .22s ease; }
+@keyframes msgIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.msg-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.msg-label.user { color: var(--green); }
+.msg-label.bot  { color: var(--blue); }
+.msg-bubble {
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 13px; line-height: 1.7;
+}
+.msg-bubble.user {
+  background: rgba(0,255,136,.08);
+  border: 1px solid rgba(0,255,136,.15);
+}
+.msg-bubble.bot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.typing-dot { display: inline-flex; gap: 5px; align-items: center; padding: 4px 0; }
+.typing-dot span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--t2);
+  animation: pulse 1s infinite;
+}
+.typing-dot span:nth-child(2) { animation-delay: .2s; }
+.typing-dot span:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse { 0%,60%,100%{transform:scale(1);opacity:.5} 30%{transform:scale(1.3);opacity:1} }
+.ai-input-bar {
+  display: flex; gap: 9px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  position: sticky; bottom: 0;
+}
+.ai-inp {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 15px;
+  color: var(--t1);
+  font-family: 'Sora'; font-size: 14px;
+  outline: none; transition: border-color .2s;
+}
+.ai-inp:focus { border-color: var(--blue); }
+.ai-send {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue), #2563eb);
+  border: none; color: #fff; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .15s;
+  box-shadow: 0 4px 16px rgba(56,189,248,.25);
+}
+.ai-send:active { transform: scale(.95); }
+
+/* ═══════════════════════════════════════════
+   SETTINGS MODAL
+═══════════════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  z-index: 200;
+  display: flex; align-items: flex-end;
+  backdrop-filter: blur(4px);
+}
+.overlay.hide { display: none; }
+.sheet {
+  width: 100%;
+  background: var(--surface2);
+  border-radius: 22px 22px 0 0;
+  padding: 0 0 calc(16px + env(safe-area-inset-bottom));
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: sheetUp .28s cubic-bezier(.4,0,.2,1);
+}
+@keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border2);
+  border-radius: 10px;
+  margin: 10px auto 4px;
+}
+.sheet-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 18px 14px;
+}
+.sheet-title {
+  font-family: 'Bebas Neue';
+  font-size: 22px; letter-spacing: 2px;
+}
+.sheet-x {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; color: var(--t2);
+}
+.sheet-body { padding: 0 16px; }
+.sett-section {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+}
+.sett-section:first-child { border-top: none; margin-top: 0; }
+.sett-lbl {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--t3);
+  margin-bottom: 12px;
+}
+.sett-hint {
+  font-size: 11px; color: var(--t2); margin-top: 5px; line-height: 1.6;
+}
+.sett-hint a { color: var(--green); text-decoration: none; }
+.danger-zone-btn {
+  width: 100%; padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,68,102,.07);
+  border: 1px solid rgba(255,68,102,.2);
+  color: var(--red);
+  font-family: 'Sora'; font-size: 13px; font-weight: 700;
+  cursor: pointer; text-align: center;
+  transition: all .15s;
+}
+.danger-zone-btn:active { background: rgba(255,68,102,.15); }
+
+/* ═══════════════════════════════════════════
+   GITHUB DEPLOY MODAL
+═══════════════════════════════════════════ */
+.deploy-sheet .sheet { border-radius: 22px 22px 0 0; }
+.deploy-hero {
+  text-align: center;
+  padding: 6px 16px 14px;
+}
+.deploy-ico { font-size: 42px; margin-bottom: 6px; }
+.deploy-t { font-family: 'Bebas Neue'; font-size: 26px; letter-spacing: 2px; color: var(--green); }
+.deploy-s { font-size: 12px; color: var(--t2); line-height: 1.6; margin-top: 2px; }
+.step-track {
+  display: flex; justify-content: center; gap: 0;
+  padding: 0 16px 14px;
+}
+.step-item { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; position: relative; }
+.step-item::after {
+  content:''; position:absolute;
+  top: 14px; left: 50%;
+  width: 100%; height: 2px;
+  background: var(--border2);
+  z-index: 0;
+}
+.step-item:last-child::after { display: none; }
+.step-dot {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: var(--t3);
+  position: relative; z-index: 1;
+  transition: all .3s;
+}
+.step-dot.done { background: var(--green); border-color: var(--green); color: #000; }
+.step-dot.active { border-color: var(--green); color: var(--green); }
+.step-lbl { font-size: 9px; color: var(--t3); font-weight: 600; letter-spacing: .5px; text-align: center; }
+.step-lbl.active { color: var(--green); }
+.step-lbl.done { color: var(--t2); }
+
+.deploy-log {
+  margin: 0 16px 12px;
+  padding: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-family: 'JetBrains Mono'; font-size: 11px;
+  line-height: 1.9;
+  min-height: 80px;
+  max-height: 140px;
+  overflow-y: auto;
+  display: none;
+}
+.deploy-log.show { display: block; }
+.log-line { display: flex; gap: 8px; }
+.log-ok  { color: var(--green); }
+.log-wait { color: var(--gold); }
+.log-err { color: var(--red); }
+
+.url-result {
+  margin: 0 16px 12px;
+  padding: 14px;
+  background: linear-gradient(135deg, rgba(0,255,136,.06), rgba(56,189,248,.04));
+  border: 1px solid rgba(0,255,136,.2);
+  border-radius: 14px;
+  display: none;
+}
+.url-result.show { display: block; }
+.ur-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--t2); text-transform: uppercase; margin-bottom: 7px; }
+.ur-url {
+  font-family: 'JetBrains Mono'; font-size: 13px; color: var(--green);
+  word-break: break-all; line-height: 1.5;
+}
+.ur-note { font-size: 11px; color: var(--t2); margin-top: 7px; line-height: 1.5; }
+.url-btns { display: flex; gap: 8px; margin-top: 10px; }
+.url-btn {
+  flex: 1; padding: 10px;
+  border-radius: 10px;
+  border: none; cursor: pointer;
+  font-family: 'Sora'; font-size: 12px; font-weight: 700;
+  transition: all .15s;
+}
+.url-btn.primary { background: var(--green); color: #000; }
+.url-btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--t1); }
+
+.deploy-btn-main {
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--green), var(--green2));
+  border: none;
+  color: #03100a;
+  font-family: 'Sora'; font-size: 15px; font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(0,255,136,.3);
+  transition: all .18s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.deploy-btn-main:active { transform: scale(.98); }
+.deploy-btn-main:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed;
+  top: 80px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--green); color: #000;
+  padding: 9px 20px; border-radius: 20px;
+  font-weight: 800; font-size: 13px;
+  z-index: 999; opacity: 0;
+  transition: opacity .25s;
+  white-space: nowrap; pointer-events: none;
+  box-shadow: 0 4px 20px rgba(0,255,136,.3);
+}
+.toast.show { opacity: 1; }
+.toast.err { background: var(--red); box-shadow: 0 4px 20px rgba(255,68,102,.3); }
+
+/* ─── DIVIDER ─── */
+.div { height: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ TOAST ════════════════ -->
+<div class="toast" id="toast">Settings save ho gayi! ✅</div>
+
+<!-- ════════════════ HEADER ════════════════ -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">💰</div>
+    <span class="hdr-name">KHARCHA</span>
+  </div>
+  <div class="hdr-actions">
+    <button class="hdr-btn deploy-btn" onclick="openDeploy()">
+      <span>🚀</span> Deploy
+    </button>
+    <div class="hdr-icon-btn" onclick="openSettings()">⚙️</div>
+  </div>
+</header>
+
+<!-- ════════════════ MAIN SCROLL ════════════════ -->
+<div class="scroll-wrap" id="scrollWrap">
+
+<!-- ─────────── HOME ─────────── -->
+<div class="page" id="pg-home">
+
+  <div class="install-bar hide" id="installBar">
+    <div style="font-size:24px">📲</div>
+    <div class="ib-txt"><strong>Home Screen pe Install Karo</strong><br>Browser se full app ban jaayegi</div>
+    <button class="ib-install-btn" onclick="doInstall()">INSTALL</button>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">IS MAHINE KA TOTAL KHARCHA</div>
+    <div class="hero-amount" id="heroAmt">₹0</div>
+    <div class="hero-sub" id="heroSub">0 kharche • May 2026</div>
+    <div class="hero-chips">
+      <div class="hchip">
+        <div class="hchip-lbl">Aaj</div>
+        <div class="hchip-val c-green" id="chipToday">₹0</div>
+      </div>
+      <div class="hchip">
+        <div class="hchip-lbl">Is Hafte</div>
+        <div class="hchip-val c-blue" id="chipWeek">₹0</div>
+      </div>
+      <div class="hchip">
+        <div class="hchip-lbl">Bacha Hua</div>
+        <div class="hchip-val c-green" id="chipLeft">₹20,000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget bar -->
+  <div class="budget-section">
+    <div class="bb-row">
+      <span class="bb-lbl">Budget Progress</span>
+      <span class="bb-pct" id="bbPct" style="color:var(--green)">0%</span>
+    </div>
+    <div class="bb-track">
+      <div class="bb-fill" id="bbFill" style="width: 0%; background: linear-gradient(90deg,var(--green),var(--green2));"></div>
+    </div>
+  </div>
+
+  <!-- Add Expense -->
+  <div class="section-head">+ Naya Kharcha Daalo</div>
+  <div class="form-card">
+    <div class="fl">
+      <label class="fl-lbl">Kharche Ka Naam *</label>
+      <input class="fi" type="text" id="fName" placeholder="Jaise: Petrol, Grocery, Netflix...">
+    </div>
+    <div class="fi-row">
+      <div class="fl">
+        <label class="fl-lbl">Amount ₹ *</label>
+        <input class="fi" type="number" id="fAmt" placeholder="0" inputmode="decimal">
+      </div>
+      <div class="fl">
+        <label class="fl-lbl">Date *</label>
+        <input class="fi" type="date" id="fDate">
+      </div>
+    </div>
+    <div class="fl">
+      <label class="fl-lbl">Category *</label>
+      <div class="cat-grid" id="catGrid"><div class="cat-pill on" onclick="pickCat('🍔 Food &amp; Dining')">🍔 Food &amp; Dining</div><div class="cat-pill" onclick="pickCat('🚗 Transport')">🚗 Transport</div><div class="cat-pill" onclick="pickCat('🛒 Grocery')">🛒 Grocery</div><div class="cat-pill" onclick="pickCat('💊 Health')">💊 Health</div><div class="cat-pill" onclick="pickCat('🎬 Entertainment')">🎬 Entertainment</div><div class="cat-pill" onclick="pickCat('📱 Mobile &amp; Net')">📱 Mobile &amp; Net</div><div class="cat-pill" onclick="pickCat('🏠 Home &amp; Rent')">🏠 Home &amp; Rent</div><div class="cat-pill" onclick="pickCat('👗 Clothing')">👗 Clothing</div><div class="cat-pill" onclick="pickCat('📚 Education')">📚 Education</div><div class="cat-pill" onclick="pickCat('⚡ Bills')">⚡ Bills</div><div class="cat-pill" onclick="pickCat('✈️ Travel')">✈️ Travel</div><div class="cat-pill" onclick="pickCat('💸 Other')">💸 Other</div></div>
+    </div>
+    <div class="fl">
+      <label class="fl-lbl">Note (Optional)</label>
+      <input class="fi" type="text" id="fNote" placeholder="Extra detail...">
+    </div>
+    <button class="btn-submit" onclick="addExpense()">✓ &nbsp; Save Karo</button>
+  </div>
+  <div class="div"></div>
+</div>
+
+<!-- ─────────── HISTORY ─────────── -->
+<div class="page" id="pg-history">
+  <div class="month-nav">
+    <div class="mnav-btn" onclick="changeMonth(-1)">‹</div>
+    <div class="mnav-title" id="mnTitle">MAY 2026</div>
+    <div class="mnav-btn" onclick="changeMonth(1)">›</div>
+  </div>
+  <div class="hist-summary">
+    <div class="hs-blk">
+      <div class="lbl">Total Kharcha</div>
+      <div class="val c-gold" id="hTotal">₹0</div>
+    </div>
+    <div class="hs-blk" style="text-align:right">
+      <div class="lbl">Transactions</div>
+      <div class="val c-green" id="hCount">0</div>
+    </div>
+  </div>
+  <div class="exp-groups" id="expGroups"><div class="empty-state"><div class="empty-ico">📭</div><div class="empty-t">Koi Kharcha Nahi</div><div class="empty-s">Is mahine koi record nahi mila</div></div></div>
+  <div class="div"></div>
+</div>
+
+<!-- ─────────── ANALYTICS ─────────── -->
+<div class="page" id="pg-analytics">
+  <div class="an-hero">
+    <div class="an-eyebrow" id="anLabel">MAY 2026 ANALYSIS</div>
+    <div class="an-amount" id="anAmount">₹0</div>
+    <div class="an-sub" id="anSub">Avg per day: ₹0 • Budget: ₹20,000</div>
+  </div>
+  <div class="chart-box">
+    <canvas id="trendCanvas" height="261" width="1020"></canvas>
+  </div>
+  <div class="section-head" style="margin-top:14px">Category Breakdown</div>
+  <div class="cat-bar-list" id="catBars"><div class="empty-state" style="padding:30px"><div class="empty-t">Koi data nahi</div></div></div>
+  <div class="section-head">Pichhle 6 Mahine</div>
+  <div id="m6list"><div class="m6-card">
+      <span class="m6-lbl">Dec 2025</span>
+      <span class="m6-amt" style="color:var(--t3)">₹0</span>
+    </div><div class="m6-card">
+      <span class="m6-lbl">Jan 2026</span>
+      <span class="m6-amt" style="color:var(--t3)">₹0</span>
+    </div><div class="m6-card">
+      <span class="m6-lbl">Feb 2026</span>
+      <span class="m6-amt" style="color:var(--t3)">₹0</span>
+    </div><div class="m6-card">
+      <span class="m6-lbl">Mar 2026</span>
+      <span class="m6-amt" style="color:var(--t3)">₹0</span>
+    </div><div class="m6-card">
+      <span class="m6-lbl">Apr 2026</span>
+      <span class="m6-amt" style="color:var(--t3)">₹0</span>
+    </div><div class="m6-card">
+      <span class="m6-lbl">May 2026</span>
+      <span class="m6-amt" style="color:var(--t3)">₹0</span>
+    </div></div>
+  <div class="div"></div>
+</div>
+
+<!-- ─────────── AI PAGE ─────────── -->
+<div class="page active" id="pg-ai">
+  <div class="ai-header">
+    <div class="ai-title">🤖 AI Advisor</div>
+    <div class="ai-subtitle">Aapka personal finance analyst — free Gemini AI</div>
+  </div>
+  <div class="ai-key-warning" id="aiWarning">
+    ⚠️ Gemini API key set nahi hai! Settings ⚙️ mein jaake free key daalo.<br>
+    <strong>aistudio.google.com</strong> → Get API Key → bilkul free hai!
+  </div>
+  <div class="quick-prompts">
+    <div class="qp" onclick="aiAsk('Is mahine ka pura kharcha analyze karo, percentage aur category breakdown do')">📊 Monthly Analysis</div>
+    <div class="qp" onclick="aiAsk('Mujhe 5 specific saving tips do mere kharche ke data ke basis pe')">💡 Saving Tips</div>
+    <div class="qp" onclick="aiAsk('Mera budget ke hisaab se agle mahine ka spending plan banao')">📋 Budget Plan</div>
+    <div class="qp" onclick="aiAsk('Kahan kahan faaltu kharcha ho raha hai clearly batao')">🔍 Faaltu Kharcha</div>
+    <div class="qp" onclick="aiAsk('Pichhle mahino se trend compare karo aur kya change karna chahiye')">📈 Trend Analysis</div>
+    <div class="qp" onclick="aiAsk('Emergency fund aur investments ke baare mein advice do')">🏦 Investment Tips</div>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="msg">
+      <div class="msg-label bot">🤖 Gemini AI Advisor</div>
+      <div class="msg-bubble bot">
+        Namaste! 👋 Main aapka personal finance AI hoon.<br>
+        Aapke monthly kharche ka deep analysis karunga, saving plans dunga aur budget advice dunga — <strong>bilkul Hinglish mein!</strong><br><br>
+        Upar ke quick buttons use karo ya neeche kuch bhi poochho 💬
+      </div>
+    </div>
+  <div class="msg"><div class="msg-label user">👤 Aap</div>
+    <div class="msg-bubble user">Pichhle mahino se trend compare karo aur kya change karna chahiye</div></div><div class="msg"><div class="msg-label bot">🤖 Gemini AI Advisor</div>
+    <div class="msg-bubble bot">❌ Error: models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.. API key check karo ya phir try karo.</div></div></div>
+  <div class="ai-input-bar">
+    <input class="ai-inp" type="text" id="aiInp" placeholder="Kuch bhi poochho..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="ai-send" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+</div><!-- end scroll-wrap -->
+
+<!-- ════════════════ BOTTOM NAV ════════════════ -->
+<nav class="nav">
+  <div class="nav-tab" id="nt-home" onclick="goPage('home')">
+    <div class="nav-ico">🏠</div>
+    <div class="nav-lbl">Home</div>
+  </div>
+  <div class="nav-tab" id="nt-history" onclick="goPage('history')">
+    <div class="nav-ico">📋</div>
+    <div class="nav-lbl">History</div>
+  </div>
+  <div class="nav-tab" id="nt-analytics" onclick="goPage('analytics')">
+    <div class="nav-ico">📊</div>
+    <div class="nav-lbl">Stats</div>
+  </div>
+  <div class="nav-tab on" id="nt-ai" onclick="goPage('ai')">
+    <div class="nav-ico">🤖</div>
+    <div class="nav-lbl">AI</div>
+  </div>
+</nav>
+
+<!-- ════════════════ SETTINGS MODAL ════════════════ -->
+<div class="overlay hide" id="settOverlay" onclick="if(event.target===this)closeSettings()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">⚙️ Settings</div>
+      <div class="sheet-x" onclick="closeSettings()">✕</div>
+    </div>
+    <div class="sheet-body">
+      <div class="sett-section">
+        <div class="sett-lbl">Profile</div>
+        <div class="fl">
+          <label class="fl-lbl">Aapka Naam</label>
+          <input class="fi" type="text" id="sName" placeholder="Jaise: Rahul">
+        </div>
+        <div class="fl">
+          <label class="fl-lbl">Monthly Budget (₹)</label>
+          <input class="fi" type="number" id="sBudget" placeholder="Jaise: 20000" inputmode="decimal">
+        </div>
+      </div>
+      <div class="sett-section">
+        <div class="sett-lbl">🤖 AI Settings — Gemini (FREE)</div>
+        <div class="fl">
+          <label class="fl-lbl">Gemini API Key</label>
+          <input class="fi" type="password" id="sGeminiKey" placeholder="AIzaSy...">
+          <div class="sett-hint">
+            🎁 <strong style="color:var(--green)">Bilkul FREE!</strong> Key lene ke liye:<br>
+            <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> → Sign in → Get API Key → Copy karo
+          </div>
+        </div>
+      </div>
+      <div class="sett-section">
+        <div class="sett-lbl">🚀 GitHub Auto-Deploy</div>
+        <div class="fl">
+          <label class="fl-lbl">GitHub Token</label>
+          <input class="fi" type="password" id="sGhToken" placeholder="ghp_...">
+          <div class="sett-hint">
+            github.com → Settings → Developer Settings → Personal access tokens → Tokens (classic) → New token → <strong>repo</strong> scope check karo
+          </div>
+        </div>
+        <div class="fl">
+          <label class="fl-lbl">Repo Name (Optional)</label>
+          <input class="fi" type="text" id="sRepoName" placeholder="kharcha-tracker (auto-generate hoga)">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="saveSettings()" style="margin-bottom:14px">✓ Save Settings</button>
+      <div class="sett-section">
+        <div class="sett-lbl">⚠️ Danger Zone</div>
+        <button class="danger-zone-btn" onclick="clearAllData()">🗑️ Sab Data Delete Karo</button>
+        <div class="div"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ DEPLOY MODAL ════════════════ -->
+<div class="overlay" id="deployOverlay" onclick="if(event.target===this)closeDeploy()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">🚀 Auto Deploy</div>
+      <div class="sheet-x" onclick="closeDeploy()">✕</div>
+    </div>
+    <div class="sheet-body">
+      <div class="deploy-hero">
+        <div class="deploy-ico">🌐</div>
+        <div class="deploy-t">GitHub Pages Pe Live Karo</div>
+        <div class="deploy-s">Ek click mein KharchaTrack GitHub pe upload ho jaayegi aur tumhe permanent live URL mil jaayega</div>
+      </div>
+
+      <!-- Step tracker -->
+      <div class="step-track">
+        <div class="step-item">
+          <div class="step-dot done" id="sd1">✓</div>
+          <div class="step-lbl done" id="sl1">Token</div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot done" id="sd2">✓</div>
+          <div class="step-lbl done" id="sl2">Repo</div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot active" id="sd3">3</div>
+          <div class="step-lbl active" id="sl3">Upload</div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot " id="sd4">4</div>
+          <div class="step-lbl " id="sl4">Pages</div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot " id="sd5">5</div>
+          <div class="step-lbl " id="sl5">Live!</div>
+        </div>
+      </div>
+
+      <!-- Token input (if not saved) -->
+      <div id="deployTokenSection">
+        <div class="fl" style="margin:0 0 12px">
+          <label class="fl-lbl">GitHub Personal Access Token</label>
+          <input class="fi" type="password" id="dToken" placeholder="ghp_xxxxxxxxxxxx">
+          <div class="sett-hint">
+            Token pehle se save hai to Deploy dabao seedha.<br>
+            Naya token chahiye: github.com → Settings → Developer Settings → Personal access tokens → New token → <strong>repo</strong> scope tick karo
+          </div>
+        </div>
+        <div class="fl" style="margin:0 0 14px">
+          <label class="fl-lbl">Repo Name (optional)</label>
+          <input class="fi" type="text" id="dRepo" placeholder="kharcha-tracker (auto-generate hoga)">
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="deploy-log show" id="deployLog"><div class="log-line log-wait"><span>›</span><span>GitHub token verify kar rahe hain...</span></div><div class="log-line log-ok"><span>✓</span><span>Token valid! User: @clearpixelstudio</span></div><div class="log-line log-wait"><span>›</span><span>Repo create kar rahe hain: "kharcha-9p62j"...</span></div><div class="log-line log-ok"><span>✓</span><span>Repo ready: github.com/clearpixelstudio/kharcha-9p62j</span></div><div class="log-line log-wait"><span>›</span><span>KharchaTrack HTML generate kar rahe hain...</span></div></div>
+
+      <!-- URL result -->
+      <div class="url-result" id="urlResult">
+        <div class="ur-lbl">🎉 Aapka Live URL</div>
+        <div class="ur-url" id="liveUrl"></div>
+        <div class="ur-note">⏳ GitHub Pages 1-3 minute mein live ho jaata hai. Thoda wait karo phir open karo!</div>
+        <div class="url-btns">
+          <button class="url-btn primary" onclick="openLiveUrl()">🌐 Open Now</button>
+          <button class="url-btn secondary" onclick="copyUrl()">📋 Copy URL</button>
+        </div>
+      </div>
+
+      <button class="deploy-btn-main" id="deployMainBtn" onclick="startDeploy()" disabled="">⏳ Deploying...</button>
+      <div class="div"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONSTANTS + CONFIG
+═══════════════════════════════════════════════ */
+const EXP_KEY  = 'ktpro_expenses_v2';
+const CFG_KEY  = 'ktpro_config_v2';
+const MONTHS   = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_S = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const CATS = [
+  { e:'🍔', n:'Food & Dining',  c:'#ff6b6b' },
+  { e:'🚗', n:'Transport',      c:'#4ecdc4' },
+  { e:'🛒', n:'Grocery',        c:'#45b7d1' },
+  { e:'💊', n:'Health',         c:'#96ceb4' },
+  { e:'🎬', n:'Entertainment',  c:'#f9ca24' },
+  { e:'📱', n:'Mobile & Net',   c:'#a29bfe' },
+  { e:'🏠', n:'Home & Rent',    c:'#fd79a8' },
+  { e:'👗', n:'Clothing',       c:'#e17055' },
+  { e:'📚', n:'Education',      c:'#00b894' },
+  { e:'⚡', n:'Bills',          c:'#fdcb6e' },
+  { e:'✈️', n:'Travel',         c:'#74b9ff' },
+  { e:'💸', n:'Other',          c:'#636e72' },
+];
+
+const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let expenses  = [];
+let cfg       = { name:'User', budget:20000, geminiKey:'', ghToken:'', ghRepoName:'' };
+let viewMonth = new Date().getMonth();
+let viewYear  = new Date().getFullYear();
+let selCat    = CATS[0].e + ' ' + CATS[0].n;
+let chatHistory = [];
+let deployedUrl = '';
+
+/* ═══════════════════════════════════════════════
+   PERSISTENCE
+═══════════════════════════════════════════════ */
+function loadData() {
+  try { expenses = JSON.parse(localStorage.getItem(EXP_KEY) || '[]'); } catch { expenses = []; }
+  try { const s = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); cfg = {...cfg, ...s}; } catch {}
+}
+function saveData()   { localStorage.setItem(EXP_KEY, JSON.stringify(expenses)); }
+function saveConfig() { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+
+/* ═══════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════ */
+function fmtINR(n)  { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function getWeekStart() {
+  const d = new Date(); d.setDate(d.getDate() - d.getDay());
+  return d.toISOString().split('T')[0];
+}
+function fmtDateFull(s) {
+  const d = new Date(s + 'T00:00:00');
+  const day = d.getDate();
+  const sfx = ['th','st','nd','rd'][(day%10 < 4 && Math.floor(day/10)!==1) ? day%10 : 0];
+  return `${day}${sfx} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function getMonthExp(m, y) {
+  return expenses.filter(e => {
+    const d = new Date(e.date + 'T00:00:00');
+    return d.getMonth() === m && d.getFullYear() === y;
+  });
+}
+function catObj(key) { return CATS.find(c => c.e+' '+c.n === key) || {e:'💸', n:'Other', c:'#636e72'}; }
+
+/* ═══════════════════════════════════════════════
+   CATEGORY GRID
+═══════════════════════════════════════════════ */
+function buildCatGrid() {
+  document.getElementById('catGrid').innerHTML = CATS.map(c => {
+    const key = c.e + ' ' + c.n;
+    return `<div class="cat-pill${key===selCat?' on':''}" onclick="pickCat('${key}')">${c.e} ${c.n}</div>`;
+  }).join('');
+}
+function pickCat(k) { selCat = k; buildCatGrid(); }
+
+/* ═══════════════════════════════════════════════
+   ADD EXPENSE
+═══════════════════════════════════════════════ */
+function addExpense() {
+  const name = document.getElementById('fName').value.trim();
+  const amt  = parseFloat(document.getElementById('fAmt').value);
+  const date = document.getElementById('fDate').value;
+  const note = document.getElementById('fNote').value.trim();
+
+  if (!name)          { toast('Naam likhna zaroori hai! ⚠️', true); return; }
+  if (!amt || amt<=0) { toast('Sahi amount daalo! ⚠️', true); return; }
+  if (!date)          { toast('Date select karo! ⚠️', true); return; }
+
+  expenses.push({
+    id: Date.now() + '',
+    name, amount: amt, date,
+    category: selCat, note,
+    ts: new Date().toISOString()
+  });
+  saveData();
+
+  document.getElementById('fName').value = '';
+  document.getElementById('fAmt').value  = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('fDate').value = todayStr();
+
+  toast('Kharcha save ho gaya! ✅');
+  refreshHome();
+}
+
+/* ═══════════════════════════════════════════════
+   HOME REFRESH
+═══════════════════════════════════════════════ */
+function refreshHome() {
+  const now = new Date(), m = now.getMonth(), y = now.getFullYear();
+  const mExp   = getMonthExp(m, y);
+  const total  = mExp.reduce((s,e) => s+e.amount, 0);
+  const today  = expenses.filter(e => e.date === todayStr()).reduce((s,e) => s+e.amount, 0);
+  const wStart = getWeekStart();
+  const week   = expenses.filter(e => e.date >= wStart).reduce((s,e) => s+e.amount, 0);
+  const remain = cfg.budget - total;
+  const pct    = Math.min(100, cfg.budget > 0 ? (total/cfg.budget*100) : 0);
+
+  document.getElementById('heroAmt').textContent    = fmtINR(total);
+  document.getElementById('heroSub').textContent    = `${mExp.length} kharche • ${MONTHS[m]} ${y}`;
+  document.getElementById('chipToday').textContent  = fmtINR(today);
+  document.getElementById('chipWeek').textContent   = fmtINR(week);
+
+  const leftEl = document.getElementById('chipLeft');
+  leftEl.textContent  = fmtINR(Math.abs(remain));
+  leftEl.className    = 'hchip-val ' + (remain < 0 ? 'c-red' : 'c-green');
+
+  document.getElementById('bbPct').textContent = pct.toFixed(0) + '%';
+  document.getElementById('bbPct').style.color = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--gold)' : 'var(--green)';
+  const fill = document.getElementById('bbFill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 90 ? 'linear-gradient(90deg,var(--red),#cc0033)' : pct > 70 ? 'linear-gradient(90deg,var(--gold),#e5a800)' : 'linear-gradient(90deg,var(--green),var(--green2))';
+}
+
+/* ═══════════════════════════════════════════════
+   HISTORY
+═══════════════════════════════════════════════ */
+function renderHistory() {
+  const mExp = getMonthExp(viewMonth, viewYear);
+  document.getElementById('mnTitle').textContent = MONTHS[viewMonth].toUpperCase() + ' ' + viewYear;
+  document.getElementById('hTotal').textContent = fmtINR(mExp.reduce((s,e) => s+e.amount, 0));
+  document.getElementById('hCount').textContent = mExp.length;
+
+  const container = document.getElementById('expGroups');
+  if (!mExp.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-ico">📭</div><div class="empty-t">Koi Kharcha Nahi</div><div class="empty-s">Is mahine koi record nahi mila</div></div>`;
+    return;
+  }
+
+  const byDate = {};
+  [...mExp].sort((a,b) => b.date.localeCompare(a.date)).forEach(e => {
+    (byDate[e.date] = byDate[e.date] || []).push(e);
+  });
+
+  container.innerHTML = Object.entries(byDate).sort((a,b) => b[0].localeCompare(a[0])).map(([dt, exps]) => {
+    const dayTotal = exps.reduce((s,e) => s+e.amount, 0);
+    return `<div style="margin-bottom:14px">
+      <div class="date-label">
+        <span class="dl-date">${fmtDateFull(dt)}</span>
+        <span class="dl-sum">${fmtINR(dayTotal)}</span>
+      </div>
+      ${exps.map(ex => {
+        const co = catObj(ex.category);
+        return `<div class="txn" style="border-left:3px solid ${co.c}22">
+          <div class="txn-ico" style="background:${co.c}18">${co.e}</div>
+          <div class="txn-info">
+            <div class="txn-name">${ex.name}</div>
+            <div class="txn-meta">
+              <span class="txn-badge" style="background:${co.c}18;color:${co.c}">${ex.category}</span>
+              ${ex.note ? `<span style="color:var(--t3)">• ${ex.note}</span>` : ''}
+            </div>
+          </div>
+          <div class="txn-right">
+            <div class="txn-amt">${fmtINR(ex.amount)}</div>
+            <button class="txn-del" onclick="deleteExp('${ex.id}')">🗑</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+function deleteExp(id) {
+  if (!confirm('Is kharche ko delete karein?')) return;
+  expenses = expenses.filter(e => e.id !== id);
+  saveData(); renderHistory(); refreshHome();
+  toast('Delete ho gaya!');
+}
+
+function changeMonth(d) {
+  viewMonth += d;
+  if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+  if (viewMonth > 11) { viewMonth = 0;  viewYear++; }
+  renderHistory();
+}
+
+/* ═══════════════════════════════════════════════
+   ANALYTICS
+═══════════════════════════════════════════════ */
+function renderAnalytics() {
+  const mExp  = getMonthExp(viewMonth, viewYear);
+  const total = mExp.reduce((s,e) => s+e.amount, 0);
+  const daysInM = new Date(viewYear, viewMonth+1, 0).getDate();
+
+  document.getElementById('anLabel').textContent  = MONTHS[viewMonth].toUpperCase() + ' ' + viewYear + ' ANALYSIS';
+  document.getElementById('anAmount').textContent = fmtINR(total);
+  document.getElementById('anSub').textContent    = `Avg per day: ${fmtINR(total/daysInM)} • Budget: ${fmtINR(cfg.budget)}`;
+
+  // Category bars
+  const catTotals = {};
+  mExp.forEach(e => { catTotals[e.category] = (catTotals[e.category]||0) + e.amount; });
+  const sortedCats = Object.entries(catTotals).sort((a,b) => b[1]-a[1]);
+
+  document.getElementById('catBars').innerHTML = sortedCats.length === 0
+    ? '<div class="empty-state" style="padding:30px"><div class="empty-t">Koi data nahi</div></div>'
+    : sortedCats.map(([cat, amt]) => {
+        const co = catObj(cat);
+        const pct = total > 0 ? (amt/total*100).toFixed(0) : 0;
+        return `<div class="cat-row">
+          <div class="cat-ico">${co.e}</div>
+          <div class="cat-info">
+            <div class="cat-top">
+              <span class="cat-name">${cat}</span>
+              <span class="cat-amt">${fmtINR(amt)} (${pct}%)</span>
+            </div>
+            <div class="cat-track"><div class="cat-prog" style="width:${pct}%;background:${co.c}"></div></div>
+          </div>
+        </div>`;
+      }).join('');
+
+  // Last 6 months
+  const m6 = [];
+  for (let i = 5; i >= 0; i--) {
+    let mm = viewMonth - i, yy = viewYear;
+    if (mm < 0) { mm += 12; yy--; }
+    const t = getMonthExp(mm, yy).reduce((s,e) => s+e.amount, 0);
+    m6.push({ label: MONTHS_S[mm] + ' ' + yy, total: t, m: mm, y: yy });
+  }
+  document.getElementById('m6list').innerHTML = m6.map(mo =>
+    `<div class="m6-card">
+      <span class="m6-lbl">${mo.label}</span>
+      <span class="m6-amt" style="color:${mo.total>0?'var(--gold)':'var(--t3)'}">${fmtINR(mo.total)}</span>
+    </div>`
+  ).join('');
+
+  drawTrendChart(m6);
+}
+
+function drawTrendChart(data) {
+  const canvas = document.getElementById('trendCanvas');
+  const W = canvas.offsetWidth || 320, H = 130;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = '#111124';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { l:10, r:10, t:20, b:32 };
+  const max  = Math.max(...data.map(d=>d.total), 1);
+  const cW   = W - pad.l - pad.r;
+  const cH   = H - pad.t - pad.b;
+  const step = cW / (data.length - 1);
+
+  // Gridlines
+  [0,1,2,3].forEach(i => {
+    const y = pad.t + cH * i / 3;
+    const val = max * (1 - i/3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    if (i > 0 && i < 3) {
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.font = `8px JetBrains Mono`;
+      ctx.textAlign = 'right';
+      ctx.fillText('₹'+Math.round(val/1000)+'k', pad.l + 24, y - 2);
+    }
+  });
+
+  const pts = data.map((d, i) => ({
+    x: pad.l + i * step,
+    y: pad.t + cH - (cH * d.total / max)
+  }));
+
+  // Area fill
+  const grad = ctx.createLinearGradient(0, pad.t, 0, H);
+  grad.addColorStop(0,  'rgba(0,255,136,0.2)');
+  grad.addColorStop(1,  'rgba(0,255,136,0)');
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, H - pad.b);
+  ctx.lineTo(pts[0].x, H - pad.b);
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round'; ctx.stroke();
+
+  // Dots + labels
+  pts.forEach((p, i) => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2);
+    ctx.fillStyle = data[i].total > 0 ? '#00ff88' : '#3d3d58';
+    ctx.fill();
+    ctx.strokeStyle = '#111124'; ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+    ctx.fillText(data[i].label.split(' ')[0], p.x, H - 10);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   AI ADVISOR — GEMINI (FREE)
+═══════════════════════════════════════════════ */
+function getExpenseSummary() {
+  const now = new Date(), m = now.getMonth(), y = now.getFullYear();
+  const mExp = getMonthExp(m, y);
+  const total = mExp.reduce((s,e) => s+e.amount, 0);
+
+  const cats = {};
+  mExp.forEach(e => { cats[e.category] = (cats[e.category]||0) + e.amount; });
+
+  const prev = [];
+  for (let i=3; i>=1; i--) {
+    let mm = m-i, yy = y;
+    if (mm < 0) { mm += 12; yy--; }
+    const t = getMonthExp(mm, yy).reduce((s,e)=>s+e.amount, 0);
+    if (t > 0) prev.push(`${MONTHS[mm]} ${yy}: ${fmtINR(t)}`);
+  }
+
+  return `User: ${cfg.name}
+Budget: ${fmtINR(cfg.budget)}
+Current Month: ${MONTHS[m]} ${y}
+Total Spent: ${fmtINR(total)}
+Remaining: ${fmtINR(cfg.budget - total)}
+Transactions: ${mExp.length}
+
+Category Breakdown:
+${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,a]) => `  ${c}: ${fmtINR(a)} (${total>0?(a/total*100).toFixed(0):0}%)`).join('\n') || '  No data'}
+
+Last 15 Expenses:
+${[...mExp].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).map(e=>`  ${e.date} | ${e.name} | ${e.category} | ${fmtINR(e.amount)}`).join('\n') || '  No data'}
+
+Previous Months: ${prev.join(' | ') || 'No previous data'}`;
+}
+
+async function callGemini(userMsg) {
+  const key = cfg.geminiKey;
+  if (!key) throw new Error('NO_KEY');
+
+  const systemPrompt = `You are KharchaTrack AI, a friendly personal finance advisor for Indian users.
+ALWAYS respond in Hinglish (natural Hindi-English mix). Be conversational, use emojis naturally.
+Give specific actionable advice based on their actual data. Use ₹ for rupees. Be encouraging but honest.
+Keep responses concise (max 250 words). Format with bullet points when listing tips.
+
+User's expense data:
+${getExpenseSummary()}`;
+
+  chatHistory.push({ role:'user', parts:[{ text: systemPrompt + '\n\nUser question: ' + userMsg }] });
+  if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+
+  const res = await fetch(`${GEMINI_ENDPOINT}?key=${key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: chatHistory,
+      generationConfig: { maxOutputTokens: 600, temperature: 0.75 }
+    })
+  });
+
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  const reply = data.candidates[0].content.parts[0].text;
+  chatHistory.push({ role:'model', parts:[{ text: reply }] });
+  return reply;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('aiInp');
+  const msg = inp.value.trim();
+  if (!msg) return;
+
+  if (!cfg.geminiKey) {
+    toast('Gemini API key set karo Settings mein! ⚙️', true);
+    document.getElementById('aiWarning').classList.add('show');
+    openSettings(); return;
+  }
+
+  inp.value = '';
+  appendMsg('user', msg);
+
+  const loadId = 'ld' + Date.now();
+  const chat = document.getElementById('chatMsgs');
+  const loadDiv = document.createElement('div');
+  loadDiv.id = loadId; loadDiv.className = 'msg';
+  loadDiv.innerHTML = `<div class="msg-label bot">🤖 Gemini AI Advisor</div>
+    <div class="msg-bubble bot"><div class="typing-dot"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(loadDiv);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const reply = await callGemini(msg);
+    document.getElementById(loadId)?.remove();
+    appendMsg('bot', reply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>').replace(/\* /g, '• '));
+  } catch (err) {
+    document.getElementById(loadId)?.remove();
+    const errMsg = err.message === 'NO_KEY'
+      ? '⚙️ Settings mein Gemini API key daalo! <strong>aistudio.google.com</strong> pe free key milegi.'
+      : `❌ Error: ${err.message}. API key check karo ya phir try karo.`;
+    appendMsg('bot', errMsg);
+  }
+}
+
+function appendMsg(role, html) {
+  const chat = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  div.innerHTML = `<div class="msg-label ${role}">${role==='user'?'👤 Aap':'🤖 Gemini AI Advisor'}</div>
+    <div class="msg-bubble ${role}">${html}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function aiAsk(q) {
+  document.getElementById('aiInp').value = q;
+  sendMsg();
+}
+
+/* ═══════════════════════════════════════════════
+   GITHUB AUTO DEPLOY
+═══════════════════════════════════════════════ */
+function log(msg, type='wait') {
+  const el = document.getElementById('deployLog');
+  el.classList.add('show');
+  const icon = type==='ok'?'✓':type==='err'?'✗':'›';
+  el.innerHTML += `<div class="log-line log-${type}"><span>${icon}</span><span>${msg}</span></div>`;
+  el.scrollTop = el.scrollHeight;
+}
+function setStep(n, state) {
+  const dot = document.getElementById('sd'+n), lbl = document.getElementById('sl'+n);
+  dot.className = 'step-dot ' + state;
+  lbl.className = 'step-lbl ' + state;
+  if (state === 'done') dot.textContent = '✓';
+}
+
+async function startDeploy() {
+  const token   = (document.getElementById('dToken').value.trim() || cfg.ghToken).trim();
+  let   repoIn  = (document.getElementById('dRepo').value.trim()  || cfg.ghRepoName).trim();
+
+  if (!token) { toast('GitHub token daalo pehle!', true); return; }
+
+  const btn = document.getElementById('deployMainBtn');
+  btn.disabled = true; btn.textContent = '⏳ Deploying...';
+
+  document.getElementById('deployLog').innerHTML = '';
+  document.getElementById('urlResult').classList.remove('show');
+  [1,2,3,4,5].forEach(n => setStep(n, ''));
+
+  try {
+    // ─── Step 1: Validate token ───
+    setStep(1,'active'); log('GitHub token verify kar rahe hain...');
+    const me = await ghFetch('https://api.github.com/user', token);
+    if (!me.login) throw new Error('Invalid token — github token check karo');
+    log(`Token valid! User: @${me.login}`, 'ok');
+    setStep(1,'done');
+
+    // ─── Step 2: Create repo ───
+    setStep(2,'active');
+    const repoName = repoIn || ('kharcha-' + Math.random().toString(36).slice(2,7));
+    log(`Repo create kar rahe hain: "${repoName}"...`);
+    const repoRes = await ghPost(`https://api.github.com/user/repos`, token, {
+      name: repoName, description: 'KharchaTrack Pro — Personal Expense Tracker',
+      private: false, auto_init: false
+    });
+    if (repoRes.full_name) { log(`Repo ready: github.com/${repoRes.full_name}`, 'ok'); }
+    else if (repoRes.errors?.[0]?.message?.includes('already exists')) {
+      log(`Repo already exists — usi mein upload karenge`, 'ok');
+    } else if (repoRes.message) { throw new Error('Repo Error: ' + repoRes.message); }
+    setStep(2,'done');
+
+    // ─── Step 3: Upload HTML ───
+    setStep(3,'active'); log('KharchaTrack HTML generate kar rahe hain...');
+    const htmlContent = generateDeployHTML(me.login);
+    const b64 = btoa(unescape(encodeURIComponent(htmlContent)));
+    log('index.html upload kar rahe hain GitHub pe...');
+
+    // Check if file exists (get SHA)
+    let sha = undefined;
+    try {
+      const existing = await ghFetch(`https://api.github.com/repos/${me.login}/${repoName}/contents/index.html`, token);
+      if (existing.sha) sha = existing.sha;
+    } catch { /* new file */ }
+
+    const uploadBody = { message:'KharchaTrack Pro — deployed via auto-deploy', content: b64 };
+    if (sha) uploadBody.sha = sha;
+
+    const uploadRes = await ghPut(`https://api.github.com/repos/${me.login}/${repoName}/contents/index.html`, token, uploadBody);
+    if (!uploadRes.content?.sha && !uploadRes.commit?.sha) throw new Error('Upload failed: ' + JSON.stringify(uploadRes));
+    log('HTML successfully upload ho gaya!', 'ok');
+    setStep(3,'done');
+
+    // ─── Step 4: Enable Pages ───
+    setStep(4,'active'); log('GitHub Pages enable kar rahe hain...');
+    try {
+      await ghPost(`https://api.github.com/repos/${me.login}/${repoName}/pages`, token, {
+        source: { branch: 'main', path: '/' }
+      });
+      log('GitHub Pages enabled!', 'ok');
+    } catch {
+      // Pages might already be enabled
+      try {
+        await ghPut(`https://api.github.com/repos/${me.login}/${repoName}/pages`, token, {
+          source: { branch: 'main', path: '/' }
+        });
+        log('GitHub Pages updated!', 'ok');
+      } catch { log('Pages already enabled ya enable ho raha hai', 'ok'); }
+    }
+    setStep(4,'done');
+
+    // ─── Step 5: Live! ───
+    setStep(5,'active'); log('Live URL generate kar rahe hain...');
+    const liveURL = `https://${me.login}.github.io/${repoName}`;
+    deployedUrl = liveURL;
+    log(`URL: ${liveURL}`, 'ok');
+    setStep(5,'done');
+
+    // Show result
+    document.getElementById('liveUrl').textContent = liveURL;
+    document.getElementById('urlResult').classList.add('show');
+    log('🎉 Deploy complete! 1-3 min mein live ho jaayegi.', 'ok');
+    toast('Deploy successful! 🚀');
+
+    // Save token
+    cfg.ghToken = token; cfg.ghRepoName = repoName; saveConfig();
+
+  } catch (err) {
+    log('Error: ' + err.message, 'err');
+    toast('Deploy failed! Log dekho.', true);
+  }
+
+  btn.disabled = false; btn.textContent = '🚀   Auto Deploy Shuru Karo';
+}
+
+async function ghFetch(url, token) {
+  const r = await fetch(url, { headers: { Authorization:`token ${token}`, Accept:'application/vnd.github+json' } });
+  return r.json();
+}
+async function ghPost(url, token, body) {
+  const r = await fetch(url, { method:'POST', headers:{ Authorization:`token ${token}`, Accept:'application/vnd.github+json', 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+async function ghPut(url, token, body) {
+  const r = await fetch(url, { method:'PUT', headers:{ Authorization:`token ${token}`, Accept:'application/vnd.github+json', 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+function generateDeployHTML(username) {
+  // Return the current page's HTML cleaned up for deployment
+  const html = document.documentElement.outerHTML;
+  return html;
+}
+
+function openLiveUrl() { window.open(deployedUrl, '_blank'); }
+function copyUrl() {
+  navigator.clipboard.writeText(deployedUrl).then(() => toast('URL copy ho gaya! 📋'));
+}
+
+/* ═══════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════ */
+function openSettings() {
+  document.getElementById('sName').value      = cfg.name;
+  document.getElementById('sBudget').value    = cfg.budget;
+  document.getElementById('sGeminiKey').value = cfg.geminiKey;
+  document.getElementById('sGhToken').value   = cfg.ghToken;
+  document.getElementById('sRepoName').value  = cfg.ghRepoName;
+  document.getElementById('settOverlay').classList.remove('hide');
+}
+function closeSettings() { document.getElementById('settOverlay').classList.add('hide'); }
+function saveSettings() {
+  cfg.name       = document.getElementById('sName').value.trim() || 'User';
+  cfg.budget     = parseFloat(document.getElementById('sBudget').value) || 20000;
+  cfg.geminiKey  = document.getElementById('sGeminiKey').value.trim();
+  cfg.ghToken    = document.getElementById('sGhToken').value.trim();
+  cfg.ghRepoName = document.getElementById('sRepoName').value.trim();
+  saveConfig();
+  document.getElementById('aiWarning').classList.toggle('show', !cfg.geminiKey);
+  closeSettings(); refreshHome();
+  toast('Settings save ho gayi! ✅');
+}
+function clearAllData() {
+  if (!confirm('Sach mein sab delete karna chahte ho?')) return;
+  if (!confirm('Pakka? Sab data permanently delete ho jaayega!')) return;
+  expenses = []; saveData(); refreshHome();
+  toast('Sab clear!'); closeSettings();
+}
+
+/* ═══════════════════════════════════════════════
+   DEPLOY MODAL
+═══════════════════════════════════════════════ */
+function openDeploy() {
+  document.getElementById('dToken').value = cfg.ghToken;
+  document.getElementById('dRepo').value  = cfg.ghRepoName;
+  document.getElementById('deployLog').innerHTML = '';
+  document.getElementById('deployLog').classList.remove('show');
+  document.getElementById('urlResult').classList.remove('show');
+  [1,2,3,4,5].forEach(n => { setStep(n,''); document.getElementById('sd'+n).textContent = n; });
+  document.getElementById('deployMainBtn').disabled = false;
+  document.getElementById('deployMainBtn').innerHTML = '🚀 &nbsp; Auto Deploy Shuru Karo';
+  document.getElementById('deployOverlay').classList.remove('hide');
+}
+function closeDeploy() { document.getElementById('deployOverlay').classList.add('hide'); }
+
+/* ═══════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════ */
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('active');
+  document.getElementById('nt-'+name).classList.add('on');
+  document.getElementById('scrollWrap').scrollTop = 0;
+  if (name === 'history')   renderHistory();
+  if (name === 'analytics') renderAnalytics();
+  if (name === 'ai') {
+    document.getElementById('aiWarning').classList.toggle('show', !cfg.geminiKey);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+let _toastTimer;
+function toast(msg, isErr=false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ═══════════════════════════════════════════════
+   PWA MANIFEST
+═══════════════════════════════════════════════ */
+(function() {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%2306060e'/><text x='96' y='130' font-size='110' text-anchor='middle'>💰</text></svg>`;
+  const manifest = {
+    name: 'KharchaTrack Pro',
+    short_name: 'KharchaTrack',
+    description: 'Smart Monthly Expense Tracker with AI',
+    start_url: './',
+    display: 'standalone',
+    background_color: '#06060e',
+    theme_color: '#06060e',
+    orientation: 'portrait-primary',
+    icons: [
+      { src: `data:image/svg+xml,${svg}`, sizes:'192x192', type:'image/svg+xml', purpose:'any maskable' },
+      { src: `data:image/svg+xml,${svg}`, sizes:'512x512', type:'image/svg+xml', purpose:'any maskable' }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type:'application/json' });
+  document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+})();
+
+/* ═══════════════════════════════════════════════
+   SERVICE WORKER (offline PWA)
+═══════════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  const swCode = `
+const CACHE='ktpro-v2';
+const SKIP=['api.anthropic.com','generativelanguage.googleapis.com','api.github.com','fonts.g'];
+self.addEventListener('install', ()=>self.skipWaiting());
+self.addEventListener('activate', e=>e.waitUntil(clients.claim()));
+self.addEventListener('fetch', e=>{
+  if(SKIP.some(s=>e.request.url.includes(s))) return;
+  e.respondWith(
+    caches.open(CACHE).then(c=>c.match(e.request).then(r=>{
+      if(r) return r;
+      return fetch(e.request).then(res=>{
+        if(res.ok) c.put(e.request,res.clone());
+        return res;
+      }).catch(()=>c.match(e.request));
+    }))
+  );
+});`;
+  const blob = new Blob([swCode], { type:'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+/* ═══════════════════════════════════════════════
+   PWA INSTALL PROMPT
+═══════════════════════════════════════════════ */
+let _installPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); _installPrompt = e;
+  document.getElementById('installBar').classList.remove('hide');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBar').classList.add('hide');
+  toast('App install ho gaya! 🎉');
+});
+function doInstall() {
+  if (_installPrompt) { _installPrompt.prompt(); }
+  else { toast('Chrome menu → Add to Home Screen tap karo'); }
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+loadData();
+buildCatGrid();
+document.getElementById('fDate').value = todayStr();
+refreshHome();
+if (!cfg.geminiKey) document.getElementById('aiWarning').classList.add('show');
+</script>
+
+
+</body></html>
